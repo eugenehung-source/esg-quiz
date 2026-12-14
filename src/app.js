@@ -122,7 +122,7 @@ function renderHome() {
   nodes.push(el('div', { class: 'card' },
     el('div', { class: 'stats', id: 'mastery' }, `熟練 ${sum.mastered} / ${sum.total}`),
     el('div', { class: 'muted' }, `題庫收錄 ${sum.units.length} 個單元、${sum.total} 題`),
-    sug ? el('div', { class: 'muted', id: 'pacing' }, `距期末考還有 ${sug.daysLeft} 天，今天建議做 ${sug.suggested} 題`) : null,
+    sug ? el('div', { class: 'muted', id: 'pacing' }, `距考試還有 ${sug.daysLeft} 天，今天建議做 ${sug.suggested} 題`) : null,
   ))
 
   const open = unfinishedRound()
