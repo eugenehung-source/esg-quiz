@@ -4,7 +4,7 @@ import { validateBank } from '../src/bank-check.js'
 import { makeQ } from './fixtures.js'
 
 const errs = (bank) => validateBank(bank, UNITS)
-const esg = (o = {}) => makeQ({ id: 'esg-001', unit: 'all', ...o })
+const esg = (o = {}) => makeQ({ id: 'esg-001', unit: 'policy', ...o })
 
 test('合法題庫沒有錯誤', () => expect(errs([esg()])).toEqual([]))
 
