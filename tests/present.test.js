@@ -32,6 +32,17 @@ describe('presentQuestion', () => {
       expect(order.slice(0, 2).sort()).toEqual([0, 1])
     }
   })
+
+  test('「以上敘述皆…」開頭的選項固定在最後，「100 億元以上」照常打亂', () => {
+    const q = makeQ({ options: ['甲', '乙', '丙', '以上敘述皆完全符合'], answer: [3] })
+    for (let seed = 1; seed <= 30; seed++) {
+      expect(presentQuestion(q, seededRng(seed)).order[3]).toBe(3)
+    }
+    const q2 = makeQ({ options: ['甲', '乙', '丙', '100 億元以上'], answer: [3] })
+    const lasts = new Set()
+    for (let seed = 1; seed <= 30; seed++) lasts.add(presentQuestion(q2, seededRng(seed * 7919)).order[3])
+    expect(lasts.size).toBeGreaterThan(1)
+  })
 })
 
 describe('grade', () => {
@@ -54,5 +65,14 @@ describe('grade multi', () => {
     expect(grade(q, [0])).toBe(false)
     expect(grade(q, [0, 2, 3])).toBe(false)
     expect(grade(q, [])).toBe(false)
+  })
+})
+
+describe('爭議題（✱）', () => {
+  test('disputed 題不打亂，order 為原始順序', () => {
+    const q = makeQ({ options: ['甲', '乙', '丙', '丁'], answer: [2], disputed: true, disputeNote: '故 C 不正確' })
+    for (let seed = 1; seed <= 30; seed++) {
+      expect(presentQuestion(q, seededRng(seed * 7919)).order).toEqual([0, 1, 2, 3])
+    }
   })
 })

@@ -37,3 +37,17 @@ test('僅第 3、9、23、30、72、74 題有爭議，且註記為非空純文�
     expect(note, `第 ${n} 題`).not.toMatch(/<[^>]*>/)
   }
 })
+
+test('真實題庫中以「以上」開頭的選項，任何種子下都排在最後', async () => {
+  const { presentQuestion } = await import('../src/present.js')
+  const { seededRng } = await import('./fixtures.js')
+  const anchored = BANK.filter((q) => q.options.some((o) => /^\s*以上/.test(o)))
+  expect(anchored.length).toBeGreaterThanOrEqual(4)
+  for (const q of anchored) {
+    const idx = q.options.map((o, i) => (/^\s*以上/.test(o) ? i : -1)).filter((i) => i >= 0)
+    for (let seed = 1; seed <= 200; seed++) {
+      const { order } = presentQuestion(q, seededRng(seed * 7919))
+      expect(order.slice(order.length - idx.length), q.id).toEqual(idx)
+    }
+  }
+})

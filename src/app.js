@@ -266,6 +266,16 @@ function renderQuiz() {
   mount(...nodes)
 }
 
+// 原始順序、帶 PDF 字母的選項列表（瀏覽頁與 ✱ 題的結算／進度頁共用，讓註記的字母對得上）
+function letteredOptions(q) {
+  const list = el('ul', { class: 'options' })
+  q.options.forEach((opt, idx) => {
+    list.append(el('li', {}, el('div', { class: `opt${q.answer.includes(idx) ? ' correct' : ''}` },
+      el('span', { class: 'letter' }, LETTERS[idx]), el('span', { html: opt }))))
+  })
+  return list
+}
+
 function explainBlock(q) {
   if (typeof q.explanation !== 'string' || q.explanation.trim() === '') {
     // 無詳解：不輸出詳解框，只保留 ✱ 註記
@@ -331,6 +341,7 @@ function renderResult(round) {
       card.append(el('details', { class: 'wrong-item' },
         el('summary', { html: q.stem }),
         el('div', {}, el('strong', {}, '正解：'), el('span', { html: correctLabels })),
+        q.disputed ? letteredOptions(q) : null,
         explainBlock(q)))
     }
     nodes.push(card)
@@ -376,6 +387,7 @@ function renderProgress() {
     wrongCard.append(el('details', { class: 'wrong-item' },
       el('summary', { html: q.stem }),
       el('div', {}, el('strong', {}, '正解：'), el('span', { html: optionList(q, q.answer) })),
+      q.disputed ? letteredOptions(q) : null,
       explainBlock(q)))
   }
   nodes.push(wrongCard)
@@ -387,6 +399,7 @@ function renderProgress() {
     const marked = [...new Set(q.sources.flatMap((s) => s.marked))].sort((a, b) => a - b)
     dispCard.append(el('details', { class: 'wrong-item' },
       el('summary', { html: q.stem }),
+      letteredOptions(q),
       el('div', {}, el('strong', {}, '原標答案：'), el('span', { html: optionList(q, marked) })),
       el('div', {}, el('strong', {}, '採用答案：'), el('span', { html: optionList(q, q.answer) })),
       el('div', {}, el('strong', {}, '理由：'), el('span', {}, q.disputeNote))))
@@ -429,11 +442,7 @@ function renderBrowseUnit(slug) {
     el('h1', {}, unitName(slug)),
   ]
   BANK.filter((q) => q.unit === slug).forEach((q, i) => {
-    const list = el('ul', { class: 'options' })
-    q.options.forEach((opt, idx) => {
-      list.append(el('li', {}, el('div', { class: `opt${q.answer.includes(idx) ? ' correct' : ''}` },
-        el('span', { class: 'letter' }, LETTERS[idx]), el('span', { html: opt }))))
-    })
+    const list = letteredOptions(q)
     nodes.push(el('div', { class: 'card browse-q', 'data-qid': q.id },
       el('div', { class: 'stem' },
         el('span', { class: 'muted' }, `${i + 1}. `),

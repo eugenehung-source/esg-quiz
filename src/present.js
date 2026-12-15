@@ -1,9 +1,10 @@
 import { shuffle } from './rng.js'
 
-const POSITION_DEPENDENT = /以上皆是|以上皆非|以上皆對|以上鋼料皆同/
+const POSITION_DEPENDENT = /^\s*以上/
 
 export function presentQuestion(q, rng) {
   const indices = q.options.map((_, i) => i)
+  if (q.disputed) return { qid: q.id, order: indices } // ✱ 註記以 PDF 字母指稱選項，故不打亂
   const anchored = indices.filter((i) => POSITION_DEPENDENT.test(q.options[i]))
   const free = indices.filter((i) => !POSITION_DEPENDENT.test(q.options[i]))
   return { qid: q.id, order: [...shuffle(free, rng), ...anchored] }
